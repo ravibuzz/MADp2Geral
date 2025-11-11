@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Imunologia Clínica</title>
+    <!-- Carrega o Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Importa a fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Define a fonte Inter como padrão */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Estilo customizado para a barra de progresso */
+        .progress-bar-inner {
+            transition: width 0.3s ease-in-out;
+        }
+        /* Estilos para os botões de opção */
+        .option-btn {
+            transition: all 0.2s ease;
+            border-width: 2px;
+        }
+        /* Estado desabilitado */
+        .option-btn:disabled {
+            opacity: 0.9;
+            cursor: not-allowed;
+        }
+        /* Feedback visual para resposta correta */
+        .correct {
+            border-color: #22c55e; /* green-500 */
+            background-color: #163026; /* Fundo verde escuro sutil */
+            color: #a7f3d0; /* green-200 */
+        }
+        /* Feedback visual para resposta incorreta */
+        .incorrect {
+            border-color: #ef4444; /* red-500 */
+            background-color: #3f1717; /* Fundo vermelho escuro sutil */
+            color: #fecaca; /* red-200 */
+        }
+        /* Estilo para o feedback de texto */
+        .feedback-correct {
+            border-left-color: #22c55e; /* green-500 */
+        }
+        .feedback-incorrect {
+            border-left-color: #ef4444; /* red-500 */
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-200 flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-4xl">
+        <!-- Cabeçalho -->
+        <header class="mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-center text-cyan-400 mb-2">Quiz de Imunologia Clínica</h1>
+            <p class="text-lg text-slate-400 text-center" id="progress-text">Carregando...</p>
+            <!-- Barra de Progresso -->
+            <div class="w-full bg-slate-700 rounded-full h-2.5 mt-4">
+                <div id="progress-bar" class="bg-cyan-500 h-2.5 rounded-full progress-bar-inner" style="width: 0%"></div>
+            </div>
+        </header>
+
+        <!-- Container Principal do Quiz -->
+        <main id="quiz-container" class="bg-slate-800 rounded-xl shadow-2xl p-6 md:p-10">
+            <!-- Seção da Pergunta -->
+            <div>
+                <h2 class="text-lg font-semibold text-cyan-300 mb-2" id="question-section"></h2>
+                <p class="text-xl md:text-2xl font-medium mb-6" id="question-text"></p>
+            </div>
+
+            <!-- Seção das Opções -->
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Opções serão inseridas dinamicamente aqui -->
+            </div>
+
+            <!-- Seção de Feedback (oculta por padrão) -->
+            <div id="feedback-container" class="mt-8 space-y-3 hidden">
+                <!-- Feedbacks de todas as opções serão inseridos aqui -->
+            </div>
+
+            <!-- Navegação -->
+            <div id="navigation-container" class="mt-8 text-right">
+                <button id="next-button" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-3 px-8 rounded-lg transition-all shadow-lg hidden">
+                    Próxima Questão
+                </button>
+            </div>
+        </main>
+        
+        <!-- Tela Final do Quiz -->
+        <footer id="quiz-end-screen" class="text-center hidden bg-slate-800 rounded-xl shadow-2xl p-10">
+            <h2 class="text-4xl font-bold text-cyan-400 mb-4">Quiz Concluído!</h2>
+            <p class="text-xl text-slate-300 mb-8">Você completou todas as 45 questões.</p>
+            <button onclick="location.reload()" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-3 px-8 rounded-lg transition-all shadow-lg">
+                Recomeçar o Quiz
+            </button>
+        </footer>
+
+    </div>
+
+    <script>
+        // --- BANCO DE DADOS DAS QUESTÕES ---
+        // Aqui estão todas as 45 questões, com os comentários para TODAS as alternativas.
+        const questions = [
+            // Seção 1: Rinite Alérgica (RA) e Conjuntivite Alérgica
+            {
+                section: "Seção 1: Rinite Alérgica (RA) e Conjuntivite Alérgica",
+                question: "Um paciente de 8 anos apresenta rinite alérgica persistente e grave, com sensibilização comprovada a ácaros (Dermatophagoides pteronyssinus). No contexto da resposta imune inata desta condição, qual evento é considerado o principal iniciador da cascata inflamatória tipo 2 na mucosa nasal, precedendo a ativação de linfócitos T adaptativos?",
+                options: [
+                    { text: "A ligação direta do alérgeno ao IgE na superfície dos basófilos circulantes, induzindo a liberação de IL-4 e IL-13.", isCorrect: false, commentary: "Este mecanismo descreve a fase efetora (reação imediata) em um paciente já sensibilizado, mediada pela imunidade adaptativa (IgE). A pergunta refere-se ao evento inato que precede essa ativação." },
+                    { text: "A ativação de receptores Toll-like (TLRs) em macrófagos pela quitina dos ácaros, levando à produção de Interferon-gama (IFN-γ).", isCorrect: false, commentary: "A produção de IFN-γ é característica de uma resposta Th1, que é geralmente suprimida na rinite alérgica. A RA é uma doença predominantemente Th2 (Tipo 2)." },
+                    { text: "O estresse mecânico e proteolítico na barreira epitelial, resultando na secreção de alarminas (TSLP, IL-25, IL-33) que ativam Células Linfoides Inatas tipo 2 (ILC2s).", isCorrect: true, commentary: "Correto. A ruptura da barreira epitelial por proteases dos ácaros libera alarminas (TSLP, IL-25, IL-33). Estas citocinas ativam as ILC2s (parte da imunidade inata) a produzirem citocinas Th2 (IL-4, IL-5, IL-13), iniciando a cascata inflamatória tipo 2 antes mesmo da ativação dos linfócitos T adaptativos." },
+                    { text: "A diferenciação de plasmócitos na lâmina própria, induzida por IL-5 e IL-31, com produção inicial de IgG4 bloqueador.", isCorrect: false, commentary: "A diferenciação de plasmócitos é um evento da resposta adaptativa, não inata. Além disso, o IgG4 é um anticorpo associado à tolerância ou imunoterapia, e não ao início da inflamação alérgica." }
+                ]
+            },
+            {
+                section: "Seção 1: Rinite Alérgica (RA) e Conjuntivite Alérgica",
+                question: "Um paciente de 30 anos queixa-se de rinorreia hialina, prurido nasal e espirros diariamente há 2 anos. O *Prick test* para os principais aeroalérgenos (ácaros, pólens, fungos, epitélio de animais) resulta negativo. A dosagem de IgE sérica específica também é negativa. No entanto, o paciente relata forte associação dos sintomas com a limpeza da casa. Qual é a hipótese diagnóstica mais provável e qual exame confirmatório seria o padrão-ouro?",
+                options: [
+                    { text: "Rinite Não Alérgica (RNA); resposta positiva ao teste de provocação nasal (TPNe) com histamina, mas negativo para alérgenos.", isCorrect: false, commentary: "Embora seja uma RNA, o gatilho claro (limpeza da casa) sugere um alérgeno específico. A RNA clássica (ex: idiopática, vasomotora) não teria um gatilho alérgico tão definido." },
+                    { text: "Rinite Alérgica Local (RAL); positividade no Teste de Provocação Nasal específico (TPNe) com o alérgeno suspeito (ex: ácaros).", isCorrect: true, commentary: "Correto. A RAL cursa com clínica de alergia, mas com testes sistêmicos (Prick e IgE sérica) negativos. A inflamação e produção de IgE ocorrem apenas na mucosa nasal. O padrão-ouro é o TPNe, que expõe a mucosa diretamente ao alérgeno suspeito e elicia a reação." },
+                    { text: "Rinite Alérgica Mista; positividade no TPNe para alérgenos positivos no *Prick test* e negatividade para alérgenos negativos no *Prick test*.", isCorrect: false, commentary: "A Rinite Mista, pelo fluxograma do PDF, exige um *Prick test* positivo para pelo menos um alérgeno, o que não é o caso deste paciente." },
+                    { text: "Rinite Alérgica Dual; positividade no TPNe para um alérgeno negativo no *Prick test*, mas com IgE sérica específica positiva para esse mesmo alérgeno.", isCorrect: false, commentary: "A Rinite Dual (pelo PDF) exige um *Prick test* positivo para algum alérgeno E um TPNe positivo para um alérgeno *negativo* no Prick. O paciente tem *Prick test* totalmente negativo." }
+                ]
+            },
+            {
+                section: "Seção 1: Rinite Alérgica (RA) e Conjuntivite Alérgica",
+                question: "Uma criança de 5 anos com diagnóstico de Rinite Alérgica persistente moderada apresenta tosse crônica, predominantemente noturna, sem sibilância ou dispneia. A ausculta pulmonar é limpa. A espirometria é normal. Qual mecanismo fisiopatológico melhor explica a tosse crônica nesta paciente?",
+                options: [
+                    { text: "A produção excessiva de muco nasal (descarga pós-nasal) que irrita quimicamente os receptores da laringe e traqueia proximal.", isCorrect: false, commentary: "Embora a descarga pós-nasal seja uma causa comum de tosse, o PDF destaca um mecanismo neurológico mais específico e central para a tosse associada à rinite." },
+                    { text: "Um \"up-regulation\" do reflexo da tosse no Sistema Nervoso Central (SNC), mediado por aferências do nervo nasociliar/trigêmeo devido à inflamação nasal crônica.", isCorrect: true, commentary: "Correto. O PDF ilustra esse mecanismo: a inflamação nasal estimula o nervo nasociliar (ramo do trigêmeo), que envia sinais ao SNC, causando uma hipersensibilização ('up-regulation') do centro da tosse. Isso torna o reflexo mais sensível a estímulos mínimos." },
+                    { text: "Microaspiração noturna de secreção nasal infectada por *Moraxella catarrhalis*, levando a uma bronquite bacteriana protraída subclínica.", isCorrect: false, commentary: "Este é um diagnóstico diferencial, mas o mecanismo primário da tosse na RA (sem infecção) é o reflexo neurogênico." },
+                    { text: "Inflamação eosinofílica concomitante da via aérea inferior (asma), mesmo na ausência de sibilância, caracterizando a \"via aérea única\".", isCorrect: false, commentary: "Esta seria a 'tosse como variante de asma'. Embora a RA seja fator de risco para asma, o mecanismo da tosse *pela própria rinite* é o reflexo de 'up-regulation' no SNC." }
+                ]
+            },
+            {
+                section: "Seção 1: Rinite Alérgica (RA) e Conjuntivite Alérgica",
+                question: "Um paciente de 40 anos, motorista profissional, busca tratamento para rinite alérgica intermitente. Ele relata que hidroxizina (um anti-H1 de 1ª geração) controla seus sintomas, mas causa sonolência intensa. Você prescreve Bilastina. Qual das seguintes orientações farmacocinéticas é crucial para garantir a eficácia máxima deste medicamento?",
+                options: [
+                    { text: "Administrar o medicamento preferencialmente à noite, pois seu pico de ação coincide com o nadir dos sintomas da RA.", isCorrect: false, commentary: "A Bilastina é um anti-H1 de 2ª geração sem efeito sedativo, ideal para um motorista. Não há necessidade específica de administração noturna; deve ser tomada quando os sintomas ocorrem ou de forma profilática." },
+                    { text: "Ingerir o medicamento 1 hora antes ou 2 horas após as refeições, pois alimentos e sucos de frutas (ex: toranja) reduzem sua biodisponibilidade.", isCorrect: true, commentary: "Correto. O PDF (Tabela 4) indica que a Bilastina (e a Fexofenadina) tem interação com alimentos e sucos (substratos da Pgp), que reduzem sua absorção. Deve ser tomada em jejum para garantir biodisponibilidade e eficácia máximas." },
+                    { text: "Tomar o medicamento juntamente com um descongestionante oral (pseudoefedrina), pois a Bilastina não tem efeito sobre a congestão nasal.", isCorrect: false, commentary: "Anti-H1 de 2ª geração têm menos efeito na congestão, mas não é uma *orientação farmacocinética* obrigatória para a eficácia da Bilastina em si (que atua bem em prurido, espirros e rinorreia)." },
+                    { text: "Evitar o uso concomitante com corticosteroides nasais, pois há um antagonismo competitivo nos receptores H1 e de glicocorticoides.", isCorrect: false, commentary: "Não há antagonismo. Pelo contrário, a associação de anti-H1 oral com corticoide nasal é uma terapia comum e eficaz para casos mais persistentes." }
+                ]
+            },
+            {
+                section: "Seção 1: Rinite Alérgica (RA) e Conjuntivite Alérgica",
+                question: "Um jovem de 19 anos faz uso crônico e diário de oximetazolina spray nasal (um descongestionante α-adrenérgico tópico) para \"respirar melhor\". Ele procura atendimento com queixa de obstrução nasal completa que só melhora brevemente após o uso do spray. Qual é o diagnóstico mais provável e o mecanismo subjacente?",
+                options: [
+                    { text: "Rinite medicamentosa (efeito rebote), causada pela regulação negativa (down-regulation) dos receptores α-adrenérgicos e isquemia relativa da mucosa.", isCorrect: true, commentary: "Correto. O uso de descongestionantes tópicos por mais de 5 dias leva à taquifilaxia. Ocorre uma 'down-regulation' (redução do número) dos receptores α-adrenérgicos. Quando o efeito do fármaco passa, a vasodilatação rebote é mais intensa que a congestão original, criando um ciclo vicioso." },
+                    { text: "Intoxicação aguda por nafazolina, cursando com depressão do SNC, bradicardia e hipotermia.", isCorrect: false, commentary: "A intoxicação aguda (descrita no PDF) é um evento grave, mais comum em crianças por ingestão ou superdosagem, e cursa com sintomas sistêmicos. O quadro do paciente é crônico e localizado (obstrução nasal)." },
+                    { text: "Perfuração septal, causada pela destruição do epitélio e necrose da cartilagem induzida pelo vasoconstritor.", isCorrect: false, commentary: "A perfuração septal é um risco real do abuso de vasoconstritores (devido à isquemia crônica da cartilagem), mas a rinite medicamentosa (obstrução por efeito rebote) é a apresentação mais comum." },
+                    { text: "Hipertrofia de adenoides, uma complicação comum da rinite crônica não tratada, que requer cirurgia.", isCorrect: false, commentary: "A hipertrofia de adenoides não é causada pelo medicamento, embora possa ser um diagnóstico diferencial para obstrução nasal crônica." }
+                ]
+            },
+            {
+                section: "Seção 1: Rinite Alérgica (RA) e Conjuntivite Alérgica",
+                question: "Paciente de 22 anos, usuária de lentes de contato, apresenta prurido ocular intenso, hiperemia conjuntival bilateral e lacrimejamento, com piora na primavera. O sintoma cardinal que a diferencia de uma conjuntivite infecciosa (viral ou bacteriana) é:",
+                options: [
+                    { text: "A presença de secreção matinal não purulenta (crostas) e fotofobia.", isCorrect: false, commentary: "Secreção (purulenta ou aquosa) é comum em infecções, e a fotofobia pode ocorrer em conjuntivites virais graves. Não é o sintoma mais distintivo." },
+                    { text: "A bilateralidade dos sintomas e a história de atopia pessoal (rinite associada).", isCorrect: false, commentary: "Embora a bilateralidade e a atopia sejam fortes sugestões, conjuntivites virais também são frequentemente bilaterais. Este não é o *sintoma* cardinal." },
+                    { text: "A presença de quemose (edema da conjuntiva) e edema palpebral.", isCorrect: false, commentary: "Quemose e edema palpebral podem ser muito pronunciados em conjuntivites alérgicas agudas, mas também ocorrem em infecções graves (ex: gonocócica, adenoviral)." },
+                    { text: "A intensidade do prurido ocular, que é o sintoma dominante e mais característico.", isCorrect: true, commentary: "Correto. O PDF afirma que 'O principal sintoma é o prurido ocular'. Enquanto outras conjuntivites causam sensação de areia, queimação ou dor, o prurido intenso é a marca registrada da alergia ocular." }
+                ]
+            },
+            {
+                section: "Seção 1: Rinite Alérgica (RA) e Conjuntivite Alérgica",
+                question: "No manejo farmacológico da Conjuntivite Alérgica Perene moderada, qual classe de colírios é considerada a primeira linha de tratamento pela sua eficácia e perfil de segurança para uso prolongado?",
+                options: [
+                    { text: "Colírios de corticosteroides (ex: loteprednol), pela sua potente ação anti-inflamatória, usados por 2 a 4 semanas.", isCorrect: false, commentary: "Incorreto. Corticosteroides são reservados para casos graves e *devem* ser usados por curtos períodos sob supervisão oftalmológica, devido ao risco de catarata e glaucoma. Não são primeira linha para uso prolongado." },
+                    { text: "Colírios de dupla ação (Anti-histamínico + Estabilizador de mastócitos, ex: olopatadina), usados 1 a 2 vezes ao dia.", isCorrect: true, commentary: "Correto. O PDF os cita como primeira linha (ex: olopatadina, cetotifeno). Eles oferecem alívio rápido (ação anti-H1) e prevenção (estabilização de mastócitos), com excelente perfil de segurança para uso prolongado e posologia cômoda (1-2x/dia)." },
+                    { text: "Colírios estabilizadores de mastócitos puros (ex: cromoglicato), usados 4 vezes ao dia, com início de ação após 5-14 dias.", isCorrect: false, commentary: "São seguros, mas considerados de menor eficácia que os de dupla ação. A posologia de 4x/dia e a demora no início de ação (5-14 dias) diminuem a adesão e os tornam segunda linha." },
+                    { text: "Colírios com associação de anti-histamínico e vasoconstritor (ex: feniramina/nafazolina), para alívio rápido e episódico.", isCorrect: false, commentary: "São úteis para alívio episódico, mas não devem ser usados para tratamento prolongado (perene) devido ao risco de efeito rebote (hiperemia) e taquifilaxia." }
+                ]
+            },
+            // Seção 2: Urticária e Angioedema (AE)
+            {
+                section: "Seção 2: Urticária e Angioedema (AE)",
+                question: "Uma paciente de 40 anos apresenta urticária crônica espontânea (UCE) há 3 meses, com lesões pruriginosas diárias, refratária ao uso de anti-histamínicos H1 em doses quadruplicadas. A investigação etiológica está em andamento. Qual mecanismo autoimune é a causa mais provável da degranulação mastocitária nesta paciente?",
+                options: [
+                    { text: "Produção de autoanticorpos IgG contra a própria molécula de IgE ou contra a subunidade alfa do receptor de alta afinidade para IgE (FcεRI) nos mastócitos.", isCorrect: true, commentary: "Correto. Este é o mecanismo da UCE autoimune (um subtipo de Hipersensibilidade Tipo IIb). O autoanticorpo IgG mimetiza um alérgeno, causando a ligação cruzada dos receptores FcεRI e disparando a degranulação do mastócito na ausência de um gatilho externo." },
+                    { text: "Deposição de imunocomplexos (Hipersensibilidade Tipo III) na derme superficial, ativando o sistema complemento e levando à liberação de anafilatoxinas (C3a, C5a).", isCorrect: false, commentary: "Este é o mecanismo da vasculite urticariforme, que cursa com lesões dolorosas, duradouras (>24h) e que deixam mácula, diferentemente da urticária clássica (transitória, <24h)." },
+                    { text: "Ativação de linfócitos T autorreativos (Hipersensibilidade Tipo IV) que liberam citocinas (IFN-γ, IL-17) estimuladoras de mastócitos na pele.", isCorrect: false, commentary: "Este mecanismo (Tipo IV) está mais associado a reações tardias, como exantemas maculopapulares ou dermatites de contato, e não à urticária (reação imediata)." },
+                    { text: "Mimetismo molecular após uma infecção viral respiratória, levando à produção de IgE contra autoantígenos cutâneos (proteínas da epiderme).", isCorrect: false, commentary: "Embora infecções virais sejam um gatilho comum para urticária *aguda*, o mecanismo da UCE autoimune refratária é mais frequentemente a ligação direta de IgG ao receptor FcεRI." }
+                ]
+            },
+            {
+                section: "Seção 2: Urticária e Angioedema (AE)",
+                question: "Um paciente refere o surgimento de lesões eritematosas e pruriginosas nos membros inferiores. Ao exame, você observa que as lesões são dolorosas ao toque, duram cerca de 48 a 72 horas no mesmo local e deixam uma hiperpigmentação residual. Qual é a principal suspeita diagnóstica a ser investigada?",
+                options: [
+                    { text: "Urticária Aguda Espontânea, provavelmente desencadeada por um alimento ou medicamento.", isCorrect: false, commentary: "A urticária clássica é definida por lesões transitórias, que duram *menos* de 24 horas no mesmo local e não deixam lesão residual. A dor e a duração de 48-72h são contra este diagnóstico." },
+                    { text: "Urticária Crônica Induzida (Dermografismo), necessitando confirmação pelo teste de fricção.", isCorrect: false, commentary: "O dermografismo é uma urticária física que aparece linearmente após a fricção da pele e desaparece em 30-60 minutos. Não se encaixa no quadro." },
+                    { text: "Vasculite urticariforme, exigindo biópsia de pele para confirmar a leucocitoclasia e dano vascular.", isCorrect: true, commentary: "Correto. O PDF alerta para suspeitar de 'urticariformes' quando as lesões duram mais de 24 horas, são dolorosas e/ou deixam lesão residual (hiperpigmentação, púrpura). Isso sugere dano vascular (vasculite leucocitoclástica) e requer biópsia." },
+                    { text: "Angioedema histaminérgico, que se apresenta com edema profundo em vez de pápulas superficiais.", isCorrect: false, commentary: "O angioedema é um inchaço da derme profunda e subcutâneo (lábios, pálpebras), não pápulas eritematosas na superfície da pele (urticas)." }
+                ]
+            },
+            {
+                section: "Seção 2: Urticária e Angioedema (AE)",
+                question: "Um paciente de 65 anos, hipertenso, em uso de Enalapril há 2 meses, dá entrada na emergência com edema assimétrico de lábios e língua, de instalação em 6 horas, sem prurido ou urticária. O quadro não responde à administração de adrenalina, anti-histamínicos e corticosteroides. Qual é o mediador mais provável desta reação e por que o IECA é o agente causal?",
+                options: [
+                    { text: "Mediador: Histamina; Causa: O Enalapril induziu uma reação de hipersensibilidade tipo I (IgE mediada) de início tardio.", isCorrect: false, commentary: "Se o mediador fosse a histamina (Tipo I), o paciente teria prurido e/ou urticária, e o quadro responderia à adrenalina e anti-histamínicos. A refratariedade ao tratamento descarta essa via." },
+                    { text: "Mediador: Bradicinina; Causa: O Enalapril inibe a Enzima Conversora de Angiotensina (ECA), que também é responsável pela degradação da bradicinina, levando ao seu acúmulo.", isCorrect: true, commentary: "Correto. Este é o mecanismo clássico do angioedema induzido por IECA. A ECA (que é inibida) é a principal enzima que degrada a bradicinina. Seu bloqueio leva ao acúmulo de bradicinina, um potente vasodilatador que causa angioedema. Por ser bradicinínico, é refratário ao tratamento antialérgico (anti-histamínico)." },
+                    { text: "Mediador: Leucotrienos; Causa: O Enalapril desvia o metabolismo do ácido araquidônico, similar aos AINEs, causando pseudoalergia.", isCorrect: false, commentary: "O angioedema por AINEs (desvio da via do ácido araquidônico) é mediado por leucotrienos, mas este não é o mecanismo do IECA. O IECA atua na via das cininas." },
+                    { text: "Mediador: Fator Ativador de Plaquetas (PAF); Causa: O IECA ativa diretamente os mastócitos da submucosa por um mecanismo não-IgE mediado.", isCorrect: false, commentary: "O PAF é um mediador da anafilaxia, liberado por mastócitos (via histaminérgica). O quadro é bradicinínico, caracterizado pela ausência de prurido/urticária e refratariedade à epinefrina." }
+                ]
+            },
+            {
+                section: "Seção 2: Urticária e Angioedema (AE)",
+                question: "Um paciente de 25 anos apresenta episódios recorrentes de angioedema em extremidades e dor abdominal intensa (cólica) desde a adolescência, sem urticária. A história familiar é positiva para \"inchaços\" semelhantes. A terapia com anti-histamínicos é ineficaz. Qual é o defeito fisiopatológico subjacente mais provável?",
+                options: [
+                    { text: "Deficiência ou disfunção do Inibidor de C1-esterase (C1-INH), levando à ativação descontrolada do sistema calicreína-cinina e produção excessiva de bradicinina.", isCorrect: true, commentary: "Correto. Este é o quadro clássico do Angioedema Hereditário (AEH) tipos I ou II. A ausência de C1-INH funcional permite a ativação descontrolada da via de contato, gerando excesso de bradicinina. A bradicinina causa o edema (sem urticária) e a dor abdominal (edema de parede intestinal), e é refratário a anti-histamínicos." },
+                    { text: "Uma mutação no gene do Fator XII que o torna hiper-reativo a estresse físico, ativando diretamente a via da bradicinina.", isCorrect: false, commentary: "Esta é a causa do AEH com C1-INH normal (antigamente tipo III), que é uma possibilidade, mas a deficiência de C1-INH (tipos I e II) é a forma hereditária mais comum e clássica." },
+                    { text: "Produção de autoanticorpos (IgG) contra o receptor de bradicinina B2, mimetizando a ação do ligante e causando edema.", isCorrect: false, commentary: "Este é um mecanismo teórico, mas não a causa estabelecida do AEH. A produção de autoanticorpos (contra C1-INH) ocorre no Angioedema Adquirido (AAE), não no hereditário." },
+                    { text: "Degranulação mastocitária recorrente e idiopática, liberando mediadores (histamina, triptase) que causam dor abdominal e edema.", isCorrect: false, commentary: "Se fosse mediado por mastócitos (histamina), haveria prurido e urticária associados, e o quadro responderia (pelo menos parcialmente) a anti-histamínicos." }
+                ]
+            },
+            {
+                section: "Seção 2: Urticária e Angioedema (AE)",
+                question: "Paciente de 28 anos relata que, 5 a 10 minutos após iniciar exercícios físicos aeróbicos intensos (corrida), apresenta pápulas pequenas (1-3 mm), puntiformes, intensamente pruriginosas e cercadas por um halo de eritema, localizadas no tronco e pescoço. As lesões desaparecem 30 minutos após o término da atividade. Qual é o diagnóstico específico mais provável?",
+                options: [
+                    { text: "Urticária de pressão tardia.", isCorrect: false, commentary: "A urticária de pressão tardia ocorre 4-6 horas após pressão sustentada (ex: alça de mochila, cinto apertado) e causa lesões edematosas profundas e dolorosas, não pápulas puntiformes." },
+                    { text: "Urticária ao frio.", isCorrect: false, commentary: "A urticária ao frio é desencadeada pela exposição ao frio (ex: gelo, vento), não pelo aumento da temperatura corporal induzido pelo exercício." },
+                    { text: "Urticária colinérgica.", isCorrect: true, commentary: "Correto. Este é o quadro clássico da urticária colinérgica, desencadeada pelo aumento da temperatura corporal (exercício, banho quente, estresse). As lesões são muito características: pápulas pequenas (puntiformes) cercadas por um grande halo de eritema." },
+                    { text: "Anafilaxia induzida por exercício dependente de alimento (FDEIA).", isCorrect: false, commentary: "A FDEIA é um quadro mais grave que a urticária colinérgica; cursa com urticas maiores (placas) e sintomas sistêmicos (angioedema, broncoespasmo, hipotensão) e só ocorre se o exercício for precedido da ingestão de um alimento específico (ex: trigo)." }
+                ]
+            },
+            // Seção 3: Anafilaxia
+            {
+                section: "Seção 3: Anafilaxia",
+                question: "Um homem de 35 anos, sem histórico de alergia, é picado por uma vespa. Dez minutos depois, ele relata \"sensação de garganta fechando\" e apresenta estridor laríngeo. Ao exame, está ansioso, taquicárdico, normotenso e sem lesões de pele (urticária ou angioedema). De acordo com os critérios diagnósticos, por que esta situação é classificada como anafilaxia?",
+                options: [
+                    { text: "Porque envolveu pele (relato de \"garganta fechando\") e sintomas respiratórios (estridor).", isCorrect: false, commentary: "O relato de \"garganta fechando\" não é um sintoma cutâneo; é um sintoma respiratório de via aérea superior, indicando edema de laringe/glote." },
+                    { text: "Porque ocorreu hipotensão (taquicardia reflexa) após exposição a um alérgeno provável.", isCorrect: false, commentary: "O enunciado afirma que o paciente estava normotenso. A taquicardia pode ser por ansiedade ou compensação inicial, mas a hipotensão (critério de choque) não estava presente." },
+                    { text: "Porque ocorreu o envolvimento de pelo menos dois sistemas (cardiovascular e respiratório) rapidamente após a picada.", isCorrect: false, commentary: "Apenas um sistema (respiratório) está claramente envolvido (estridor). A taquicardia isolada, sem hipotensão, é um sinal, mas o critério diagnóstico principal aqui é outro." },
+                    { text: "Porque ocorreu um sintoma respiratório grave (edema de laringe/glote) de início súbito, minutos após a exposição a um alérgeno provável, mesmo sem hipotensão ou lesões cutâneas.", isCorrect: true, commentary: "Correto. Este é o critério diagnóstico da 'Situação 2' (descrita no PDF). A anafilaxia pode ser diagnosticada na ausência de sintomas cutâneos (10-20% dos casos) se ocorrer hipotensão OU broncoespasmo OU edema de laringe/glote de forma aguda após exposição a um alérgeno." }
+                ]
+            },
+            {
+                section: "Seção 3: Anafilaxia",
+                question: "Uma paciente de 20 anos apresenta anafilaxia 5 minutos após receber Penicilina endovenosa, evoluindo com urticária generalizada, dispneia, sibilância e hipotensão (PA 80x50 mmHg). Qual é a conduta farmacológica prioritária e seu principal mecanismo de ação para reverter o choque?",
+                options: [
+                    { text: "Salbutamol inalatório; reverte o broncoespasmo (ação β2-adrenérgica).", isCorrect: false, commentary: "O salbutamol é um tratamento adjuvante (de segunda linha) importante para o broncoespasmo, mas não reverte a hipotensão (choque) nem o edema de glote, que são as causas do óbito." },
+                    { text: "Difenidramina (Anti-H1) endovenosa; bloqueia os receptores H1, revertendo a vasodilatação e o prurido.", isCorrect: false, commentary: "O anti-histamínico trata os sintomas cutâneos (prurido, urticária), mas tem efeito muito fraco na hipotensão e no broncoespasmo. É um adjuvante, nunca o tratamento prioritário." },
+                    { text: "Metilprednisolona (Corticosteroide) endovenosa; inibe a fase tardia da reação alérgica, prevenindo a reação bifásica.", isCorrect: false, commentary: "O corticoide é um adjuvante que age em horas. Não tem ação na fase aguda (minutos) e não reverte o choque ou o broncoespasmo. Sua função é prevenir a reação bifásica (recorrência dos sintomas horas depois)." },
+                    { text: "Epinefrina (Adrenalina) intramuscular; reverte a vasodilatação e o extravasamento plasmático (ação α1-adrenérgica) e o broncoespasmo (ação β2-adrenérgica).", isCorrect: true, commentary: "Correto. A Epinefrina é o único tratamento que salva vidas. Sua ação α1-adrenérgica é a mais importante: causa vasoconstrição potente, aumenta a pressão arterial e diminui o edema, revertendo o choque. A ação β2 também ajuda no broncoespasmo." }
+                ]
+            },
+            {
+                section: "Seção 3: Anafilaxia",
+                question: "Na fisiopatologia da anafilaxia clássica (IgE mediada), a ligação do alérgeno ao IgE no receptor FcεRI dos mastócitos e basófilos desencadeia a liberação de múltiplos mediadores. Além da histamina (pré-formada), qual mediador lipídico (neoformado) e qual enzima (pré-formada) são cruciais, respectivamente, para causar broncoconstrição potente e para servir como marcador laboratorial pós-evento?",
+                options: [
+                    { text: "Mediador lipídico: Prostaglandina D2 (PGD2); Enzima: Quimase.", isCorrect: false, commentary: "A PGD2 é um mediador lipídico importante liberado pelo mastócito (causa vasodilatação e broncoespasmo), e a Quimase é uma enzima pré-formada, mas a Triptase é o marcador laboratorial padrão." },
+                    { text: "Mediador lipídico: Leucotrienos (LTC4, LTD4); Enzima: Triptase.", isCorrect: true, commentary: "Correto. Os Cisteinil-Leucotrienos (LTC4, LTD4) são mediadores neoformados (via lipoxigenase) e são broncoconstritores 1000x mais potentes e duradouros que a histamina. A Triptase é uma enzima pré-formada nos grânulos dos mastócitos e, por ter uma meia-vida sérica mais longa que a histamina, é o marcador padrão-ouro para confirmar a degranulação mastocitária." },
+                    { text: "Mediador lipídico: Fator Ativador de Plaquetas (PAF); Enzima: Histamina-N-metiltransferase.", isCorrect: false, commentary: "O PAF é um mediador crucial (causa vasodilatação, broncoespasmo, depressão miocárdica), mas a Histamina-N-metiltransferase é uma enzima de degradação da histamina, não um marcador de liberação." },
+                    { text: "Mediador lipídico: Bradicinina; Enzima: Carboxipeptidase A.", isCorrect: false, commentary: "A Bradicinina não é um mediador mastocitário; ela é o mediador central do angioedema bradicinínico (ex: por IECA ou AEH), um mecanismo distinto da anafilaxia clássica." }
+                ]
+            },
+            {
+                section: "Seção 3: Anafilaxia",
+                question: "Um paciente em choque anafilático recebe uma dose de epinefrina IM e é colocado em posição sentada para \"ajudar a respirar\". Ele subitamente evolui com síncope e parada cardiorrespiratória. Qual é a explicação mais provável para esta deterioração súbita?",
+                options: [
+                    { text: "Efeito bifásico da anafilaxia, com uma segunda liberação de histamina refratária à epinefrina.", isCorrect: false, commentary: "A reação bifásica ocorre horas (4-12h) após o evento inicial, não segundos ou minutos após uma mudança postural." },
+                    { text: "Arritmia ventricular induzida pela epinefrina em um paciente com hipóxia miocárdica.", isCorrect: false, commentary: "Embora seja um risco teórico, a dose IM de epinefrina é segura e a causa mais provável de parada em um paciente chocado que se senta é hemodinâmica (postural)." },
+                    { text: " \"Síndrome do ventrículo vazio\", onde a posição sentada, em um paciente com choque distributivo (vasodilatação grave), impede o retorno venoso e causa colapso hemodinâmico.", isCorrect: true, commentary: "Correto. O paciente em choque anafilático está maciçamente vasodilatado (choque distributivo). O volume sanguíneo efetivo é baixo. Colocá-lo sentado faz com que o sangue (pela gravidade) fique represado nos membros inferiores, impedindo o retorno venoso ao coração. O coração não tem sangue para bombear (ventrículo vazio), levando a uma parada cardíaca. A posição correta é deitado com pernas elevadas." },
+                    { text: "Depressão miocárdica transitória induzida pelo Fator Ativador de Plaquetas (PAF), um efeito direto não reversível pela epinefrina.", isCorrect: false, commentary: "Embora o PAF cause depressão miocárdica, a deterioração súbita *imediatamente após* sentar-se aponta para uma causa postural (falha de pré-carga), e não para uma falha de bomba de início súbito." }
+                ]
+            },
+            {
+                section: "Seção 3: Anafilaxia",
+                question: "Um paciente é atendido na emergência com suspeita de anafilaxia a um alimento, mas o quadro é atípico (hipotensão e dor abdominal, sem sintomas cutâneos ou respiratórios). O evento ocorreu há 60 minutos. Qual exame laboratorial, se coletado neste momento, teria maior especificidade para confirmar a ativação de mastócitos?",
+                options: [
+                    { text: "Dosagem de IgE específica para o alimento suspeito.", isCorrect: false, commentary: "A IgE específica confirma *sensibilização* ao alimento, mas não confirma que a reação *atual* foi uma anafilaxia (ativação de mastócitos). O paciente pode ser sensibilizado e ter tido uma síncope vasovagal, por exemplo." },
+                    { text: "Dosagem de Histamina plasmática.", isCorrect: false, commentary: "A histamina é o mediador, mas sua meia-vida no plasma é muito curta (1-2 minutos). Após 60 minutos, seus níveis já estarão normais, tornando-o um exame inútil neste *timing*." },
+                    { text: "Dosagem de Triptase sérica.", isCorrect: true, commentary: "Correto. A Triptase é uma enzima co-liberada com a histamina pelos mastócitos. Sua meia-vida é muito mais longa (pico em 1-2 horas, permanece elevada por 4-6 horas). Coletar o sangue 60 minutos após o início é o *timing* ideal para flagrar a elevação da triptase e confirmar objetivamente que ocorreu uma degranulação mastocitária sistêmica." },
+                    { text: "Dosagem de C4 do sistema complemento.", isCorrect: false, commentary: "O C4 baixo é um marcador de ativação da via clássica do complemento, útil na investigação de Angioedema Hereditário (AEH) ou Adquirido (AAE), que são diagnósticos diferenciais (bradicinínicos), e não um marcador de anafilaxia." }
+                ]
+            },
+            // Seção 4: Autoimunidade Endócrina
+            {
+                section: "Seção 4: Autoimunidade Endócrina",
+                question: "A tolerância central é um processo vital para prevenir a autoimunidade. No timo, o desenvolvimento de linfócitos T autorreativos contra antígenos restritos a tecidos periféricos (como a insulina, produzida apenas no pâncreas) é prevenido através de qual mecanismo?",
+                options: [
+                    { text: "A expressão promíscua de autoantígenos teciduais pelas células epiteliais tímicas medulares (mTECs), um processo dependente do fator de transcrição AIRE, levando à deleção clonal.", isCorrect: true, commentary: "Correto. Para que linfócitos T não ataquem tecidos periféricos, as células do timo (mTECs) precisam 'mostrar' a eles os antígenos desses tecidos. O fator AIRE (Autoimmune Regulator) permite que as mTECs expressem milhares de proteínas tecido-específicas (expressão promíscua). Linfócitos T que reagem fortemente a esses antígenos são eliminados (deleção clonal)." },
+                    { text: "A ausência de moléculas coestimulatórias (Sinal 2) nas mTECs, o que induz anergia clonal em timócitos que reconhecem autoantígenos.", isCorrect: false, commentary: "A anergia clonal (reconhecimento do antígeno sem coestímulo) é um mecanismo de tolerância *periférica*, que ocorre fora do timo." },
+                    { text: "A supressão ativa de timócitos autorreativos por Células T Reguladoras (Tregs) intratímicas, que secretam IL-10 e TGF-β.", isCorrect: false, commentary: "Embora as Tregs sejam geradas no timo (um braço da tolerância central), o principal mecanismo para eliminar clones de alta afinidade é a deleção clonal (apoptose). A supressão por Tregs é um mecanismo primário de tolerância *periférica*." },
+                    { text: "A edição do receptor (receptor editing) nos timócitos, modificando a cadeia alfa do TCR para alterar sua especificidade e torná-lo não reativo.", isCorrect: false, commentary: "A edição de receptor é um mecanismo de tolerância central que ocorre em Linfócitos B (na medula óssea) para alterar o BCR, não em Linfócitos T no timo." }
+                ]
+            },
+            {
+                section: "Seção 4: Autoimunidade Endócrina",
+                question: "Uma paciente de 35 anos apresenta taquicardia, perda de peso, bócio difuso e exoftalmia. Os exames mostram TSH suprimido (<0,01) e T4 livre elevado. Qual é o mecanismo fisiopatológico preciso desta doença?",
+                options: [
+                    { text: "Linfócitos T CD8+ citotóxicos infiltram a tireoide e destroem os folículos, liberando hormônios pré-formados (tireotoxicose).", isCorrect: false, commentary: "Este é o mecanismo da Tireoidite de Hashimoto, que pode ter uma fase inicial de tireotoxicose (Hashitoxicose), mas leva à destruição e hipotireoidismo. A Doença de Graves é uma *hiperfunção*." },
+                    { text: "Produção de autoanticorpos (IgG) contra o receptor de TSH (TRAb) que atuam como agonistas, estimulando continuamente a glândula a produzir T3/T4.", isCorrect: true, commentary: "Correto. A Doença de Graves é uma Hipersensibilidade Tipo II estimulatória. O autoanticorpo (TRAb) mimetiza o TSH, liga-se ao receptor de TSH e o ativa cronicamente, causando hiperplasia (bócio) e produção excessiva de hormônios (hipertireoidismo)." },
+                    { text: "Produção de autoanticorpos anti-tireoperoxidase (Anti-TPO) que ativam a enzima, levando a uma síntese hormonal descontrolada.", isCorrect: false, commentary: "O Anti-TPO é um anticorpo característico de Hashimoto e é *destrutivo*, não estimulatório. Ele bloqueia a função da tireoperoxidase." },
+                    { text: "Uma falha na tolerância periférica que permite a ativação de linfócitos Th1, produtores de IFN-γ, que estimulam os tireócitos de forma parácrina.", isCorrect: false, commentary: "A resposta Th1 (IFN-γ) está associada à destruição celular vista em Hashimoto, não à hiperfunção estimulatória de Graves (que tem um perfil mais Th2)." }
+                ]
+            },
+            {
+                section: "Seção 4: Autoimunidade Endócrina",
+                question: "Paciente de 48 anos com fadiga, ganho de peso e bócio indolor. Exames revelam TSH=15 mUI/L (elevado) e T4 livre baixo. Anticorpos Anti-TPO e Anti-Tireoglobulina (Anti-TG) são positivos em altos títulos. A biópsia da tireoide (se realizada) mostraria qual achado histopatológico característico?",
+                options: [
+                    { text: "Infiltrado linfocitário difuso com formação de centros germinativos e destruição dos folículos tireoidianos (atrofia folicular).", isCorrect: true, commentary: "Correto. Este é o achado patognomônico da Tireoidite de Hashimoto (Tireoidite Linfocítica Crônica). O parênquima é infiltrado por linfócitos que se organizam em centros germinativos, levando à destruição (apoptose) dos tireócitos e atrofia folicular." },
+                    { text: "Hiperplasia folicular difusa com coloide escasso e aspecto em \"chama de fogo\" nas bordas.", isCorrect: false, commentary: "Este é o achado clássico da Doença de Graves, indicando hiperestimulação e consumo rápido do coloide." },
+                    { text: "Fibrose extensa substituindo o parênquima glandular, com poucas células inflamatórias residuais (Tireoidite de Riedel).", isCorrect: false, commentary: "Esta é a Tireoidite de Riedel (tireoidite fibrótica), uma condição rara, distinta de Hashimoto." },
+                    { text: "Inflamação granulomatosa com células gigantes multinucleadas destruindo folículos (Tireoidite de De Quervain).", isCorrect: false, commentary: "Esta é a Tireoidite Subaguda (de De Quervain), geralmente dolorosa e pós-viral, caracterizada por granulomas, não infiltrado linfocitário difuso." }
+                ]
+            },
+            {
+                section: "Seção 4: Autoimunidade Endócrina",
+                question: "Um adolescente de 14 anos, assintomático, realiza exames de rotina por ter um irmão com DM1. Seus exames mostram: Glicemia de jejum 108 mg/dL, HbA1c 5,9% e positividade para dois autoanticorpos (Anti-GAD e Anti-IA2). De acordo com a classificação por estágios da DM1, como este paciente é classificado?",
+                options: [
+                    { text: "Estágio 1: Autoimunidade presente, mas normoglicêmico e assintomático.", isCorrect: false, commentary: "O Estágio 1 exige normoglicemia (Jejum < 100 mg/dL e HbA1c < 5,7%). O paciente apresenta valores de pré-diabetes (disglicemia)." },
+                    { text: "Estágio 2: Autoimunidade presente, com disglicemia (pré-diabetes), mas assintomático.", isCorrect: true, commentary: "Correto. O paciente tem autoimunidade (anticorpos positivos) e disglicemia (Glicemia de jejum entre 100-125 e/ou HbA1c entre 5,7-6,4%), mas ainda é assintomático. Esta é a definição do Estágio 2." },
+                    { text: "Estágio 3: Diabetes clínico manifesto, com hiperglicemia e sintomas clássicos.", isCorrect: false, commentary: "O Estágio 3 exige critérios de diabetes (Jejum ≥ 126 ou HbA1c ≥ 6,5%) e/ou presença de sintomas (poliúria, polidipsia)." },
+                    { text: "DM1 LADA (Latent Autoimmune Diabetes in Adults), pois já apresenta disglicemia.", isCorrect: false, commentary: "LADA refere-se ao diabetes autoimune latente do *adulto*. O paciente é um adolescente de 14 anos, enquadrando-se na progressão clássica do DM1." }
+                ]
+            },
+            {
+                section: "Seção 4: Autoimunidade Endócrina",
+                question: "Qual é o mecanismo celular predominante que leva à destruição das células beta pancreáticas na DM1?",
+                options: [
+                    { text: "Deposição de imunocomplexos (Anticorpo-Insulina) nas ilhotas, ativando o sistema complemento (Hipersensibilidade Tipo III).", isCorrect: false, commentary: "Este mecanismo (Tipo III) não é o principal na DM1. A doença não é primariamente uma vasculite por imunocomplexos." },
+                    { text: "Ação de autoanticorpos (Anti-GAD, Anti-IA2) que opsonizam as células beta para fagocitose por macrófagos (Hipersensibilidade Tipo II).", isCorrect: false, commentary: "Embora os autoanticorpos (Tipo II) estejam presentes e sirvam como marcadores, a destruição celular direta não é mediada por eles. Eles são um 'subproduto' da resposta imune celular." },
+                    { text: "Infiltração das ilhotas (insulite) por linfócitos T CD8+ citotóxicos autorreativos, que reconhecem peptídeos das células beta e induzem apoptose (Hipersensibilidade Tipo IV).", isCorrect: true, commentary: "Correto. A DM1 é a doença autoimune clássica mediada por células (Tipo IV). A destruição é causada pela infiltração das ilhotas (insulite) por linfócitos T, principalmente CD8+ citotóxicos, que reconhecem antígenos das células beta apresentados em MHC-I e as matam diretamente." },
+                    { text: "Ativação de mastócitos e eosinófilos nas ilhotas, mediada por IgE específica contra pró-insulina (Hipersensibilidade Tipo I).", isCorrect: false, commentary: "Este mecanismo (Tipo I) não está envolvido na patogênese do DM1. Não é uma doença alérgica." }
+                ]
+            },
+            {
+                section: "Seção 4: Autoimunidade Endócrina",
+                question: "Um paciente com DM1 é admitido na UTI com Cetoacidose Diabética grave (pH 7,05, Bicarbonato 8, Glicemia 450 mg/dL). A conduta inicial (primeiras 1-2 horas) prioriza três pilares: fluidos, potássio e insulina. Qual é a sequência e a justificativa corretas para o manejo do potássio (K+)?",
+                options: [
+                    { text: "Iniciar insulina em bomba imediatamente para corrigir a acidose; repor K+ apenas se o nível sérico cair abaixo de 3,0 mEq/L.", isCorrect: false, commentary: "Incorreto. Iniciar insulina com um K+ baixo (ex: 3,1 mEq/L) pode ser fatal. A insulina empurra o K+ para dentro da célula, causando hipocalemia severa e arritmia. A reposição deve começar antes ou junto, não apenas quando o nível já está criticamente baixo." },
+                    { text: "Repor K+ vigorosamente antes de iniciar a insulina, independentemente do nível sérico inicial, pois a acidose sempre causa hipocalemia.", isCorrect: false, commentary: "Incorreto. O K+ sérico inicial pode estar *normal ou alto* (apesar do déficit corporal total), devido à acidose. Repor K+ vigorosamente se o paciente já estiver hipercalêmico (ex: 6,0 mEq/L) também é perigoso." },
+                    { text: "Checar o K+ sérico *antes* de iniciar a insulina. Se K+ < 3,3 mEq/L, repor K+ primeiro. Se K+ > 3,3 mEq/L, iniciar insulina e repor K+ simultaneamente.", isCorrect: true, commentary: "Correto. Esta é a regra de segurança. O déficit corporal total de K+ é presumido, mas o manejo depende do nível sérico. (1) Se K+ < 3,3: *Não* dar insulina. Repor K+ primeiro. (2) Se K+ ≥ 3,3: Iniciar insulina e a reposição de K+ *ao mesmo tempo*, pois a insulina inevitavelmente causará a queda do K+ sérico." },
+                    { text: "Administrar Bicarbonato de Sódio para corrigir o pH; isso corrigirá automaticamente o K+ sérico ao forçar sua entrada na célula, antes de iniciar a insulina.", isCorrect: false, commentary: "O uso de Bicarbonato é controverso e restrito a casos de acidose muito grave (ex: pH < 6,9-7,0). Além disso, ele *piora* a hipocalemia ao empurrar K+ para a célula, tornando o manejo da insulina ainda mais perigoso se feito antes da reposição." }
+                ]
+            },
+            // Seção 5: Imunologia das Doenças Reumáticas
+            {
+                section: "Seção 5: Imunologia das Doenças Reumáticas",
+                question: "Uma criança de 10 anos desenvolve poliartrite migratória e um novo sopro cardíaco (insuficiência mitral) 3 semanas após uma faringoamigdalite não tratada. Qual mecanismo de hipersensibilidade melhor descreve a patogênese da cardite reumática?",
+                options: [
+                    { text: "Tipo I (IgE): Mastócitos ativados pelo *Streptococcus pyogenes* liberam histamina, causando edema valvar.", isCorrect: false, commentary: "A Febre Reumática (FR) não é uma reação alérgica imediata (Tipo I). É uma complicação autoimune tardia (semanas após a infecção)." },
+                    { text: "Tipo II (Anticorpo): Mimetismo molecular, onde anticorpos contra a Proteína M bacteriana reagem cruzadamente com a miosina cardíaca e a laminina valvar.", isCorrect: true, commentary: "Correto. A FR é o exemplo clássico de mimetismo molecular (Hipersensibilidade Tipo II). Anticorpos (IgG, IgM) criados contra antígenos do estreptococo (ex: Proteína M) reconhecem epítopos semelhantes em tecidos humanos (ex: miosina no coração, laminina nas válvulas, proteínas nos gânglios da base), causando a inflamação." },
+                    { text: "Tipo III (Imunocomplexo): Deposição de complexos antígeno-anticorpo (Estrepto-IgG) nas válvulas cardíacas, ativando o complemento.", isCorrect: false, commentary: "Embora possam existir imunocomplexos, o mecanismo principal da lesão tecidual (especialmente cardíaca e neurológica) é a reatividade cruzada direta do anticorpo com o tecido (Tipo II), não a deposição de complexos." },
+                    { text: "Tipo IV (Celular): Linfócitos T CD4+ ativados pela bactéria infiltram o miocárdio e formam granulomas (Nódulos de Aschoff).", isCorrect: false, commentary: "Embora os Nódulos de Aschoff (achado histológico da cardite) contenham células T, a lesão inicial e a ativação da cascata inflamatória são desencadeadas pelos autoanticorpos (Tipo II)." }
+                ]
+            },
+            {
+                section: "Seção 5: Imunologia das Doenças Reumáticas",
+                question: "A patogênese do Lúpus Eritematoso Sistêmico (LES) envolve uma falha complexa na tolerância, levando à produção de autoanticorpos. Qual é o ciclo de ativação imune considerado central na perpetuação da doença?",
+                options: [
+                    { text: "Ativação de linfócitos Th17 que recrutam neutrófilos, causando vasculite leucocitoclástica e nefrite.", isCorrect: false, commentary: "A via Th17 está envolvida no LES (especialmente na nefrite), mas o ciclo central que impulsiona a produção de autoanticorpos e a doença sistêmica é a via do Interferon tipo I." },
+                    { text: "Morte celular (apoptose) defeituosa libera material nuclear (DNA, RNA); este forma imunocomplexos que ativam TLRs (7 e 9) em células dendríticas, levando à produção maciça de IFN-alfa, que perpetua a ativação de células B e T.", isCorrect: true, commentary: "Correto. Este é o ciclo vicioso central do LES: (1) Apoptose defeituosa libera antígenos nucleares. (2) Imunocomplexos (DNA/RNA + autoanticorpos) são formados. (3) Estes complexos ativam TLRs 7 e 9 dentro das células dendríticas plasmocitoides. (4) Isso induz a produção da 'assinatura do lúpus': Interferon-alfa (IFN-α). (5) O IFN-α causa mais apoptose e ativa mais células B/T, reiniciando o ciclo." },
+                    { text: "Predomínio de linfócitos Th2 que estimulam plasmócitos a produzir IgE autorreativo, causando as manifestações cutâneas (rash malar).", isCorrect: false, commentary: "O LES não é uma doença Th2/IgE mediada (Tipo I). O rash malar é causado por inflamação e deposição de imunocomplexos (Tipo III) na junção dermo-epidérmica." },
+                    { text: "Ativação da via alternativa do complemento por autoanticorpos anti-C3 convertase, levando a um consumo crônico de C3 e C4.", isCorrect: false, commentary: "O consumo de complemento (C3 e C4) no LES ocorre pela via *clássica*, ativada pela deposição de imunocomplexos (IgG/IgM - Tipo III), não pela via alternativa." }
+                ]
+            },
+            {
+                section: "Seção 5: Imunologia das Doenças Reumáticas",
+                question: "Uma paciente de 28 anos com diagnóstico de LES (rash malar, artrite, FAN 1:640) apresenta um novo quadro de psicose e convulsões. Qual autoanticorpo está mais especificamente associado a estas manifestações neuropsiquiátricas?",
+                options: [
+                    { text: "Anti-DNA de dupla hélice (Anti-dsDNA).", isCorrect: false, commentary: "O Anti-dsDNA é altamente específico para LES e se correlaciona fortemente com a atividade da doença, especialmente a nefrite lúpica, mas não é o marcador mais específico para psicose." },
+                    { text: "Anti-Histona.", isCorrect: false, commentary: "O Anti-Histona é o marcador clássico do lúpus induzido por drogas (fármacos)." },
+                    { text: "Anti-P Ribossomal (Anti-P).", isCorrect: true, commentary: "Correto. O anticorpo Anti-P Ribossomal tem uma associação clássica e altamente específica com as manifestações neuropsiquiátricas do LES, particularmente a psicose." },
+                    { text: "Anti-Ro (SSA).", isCorrect: false, commentary: "O Anti-Ro (SSA) está associado ao lúpus cutâneo subagudo, à síndrome de Sjögren e, crucialmente, ao lúpus neonatal (causando bloqueio cardíaco congênito)." }
+                ]
+            },
+            {
+                section: "Seção 5: Imunologia das Doenças Reumáticas",
+                question: "Um paciente de 45 anos apresenta poliartrite simétrica de pequenas articulações (MCFs, IFPs) há 6 meses, com rigidez matinal de 2 horas. O fator de risco ambiental mais fortemente associado ao desenvolvimento de AR, especialmente em pacientes positivos para Anti-CCP, envolve qual modificação proteica?",
+                options: [
+                    { text: "Glicosilação de resíduos de lisina no colágeno tipo II, induzida por hiperglicemia crônica.", isCorrect: false, commentary: "A glicosilação é um processo relacionado ao diabetes e ao envelhecimento, não à patogênese inicial da AR." },
+                    { text: "Fosforilação de proteínas sinoviais por quinases ativadas por infecções virais (ex: Parvovírus B19).", isCorrect: false, commentary: "Embora infecções virais sejam gatilhos suspeitos, o mecanismo central da AR (e do Anti-CCP) é a citrulinização." },
+                    { text: "Citrulinização de resíduos de arginina em proteínas (ex: vimentina, fibrina) pela enzima PAD, frequentemente induzida pelo tabagismo.", isCorrect: true, commentary: "Correto. O tabagismo (fator ambiental) induz a enzima PAD nos pulmões. A PAD converte arginina em citrulina. Em indivíduos geneticamente suscetíveis (HLA-DR 'shared epitope'), essas novas proteínas citrulinadas são vistas como 'não-próprias', gerando a resposta autoimune com produção de Anti-CCP, que é central na AR." },
+                    { text: "Acetilação de histonas em linfócitos T, levando a uma expressão desregulada de citocinas pró-inflamatórias.", isCorrect: false, commentary: "Modificações epigenéticas (como acetilação) ocorrem, mas a modificação proteica *específica* que cria os neoantígenos da AR é a citrulinização." }
+                ]
+            },
+            {
+                section: "Seção 5: Imunologia das Doenças Reumáticas",
+                question: "Na AR estabelecida, a membrana sinovial se transforma em uma massa inflamatória invasiva chamada *pannus*. Qual é a principal característica histopatológica e funcional desta estrutura?",
+                options: [
+                    { text: "É composta primariamente por depósitos de imunocomplexos (FR-IgG) e fibrina, causando uma obstrução mecânica da articulação.", isCorrect: false, commentary: "Embora contenha imunocomplexos, o *pannus* não é um depósito passivo; é um tecido metabolicamente ativo e invasivo, com hiperplasia celular." },
+                    { text: "É um infiltrado de linfócitos T (Th1 e Th17) e macrófagos ativados que produzem citocinas (TNF-α, IL-1, IL-6) e FLS (sinoviócitos) que destroem cartilagem e osso.", isCorrect: true, commentary: "Correto. O *pannus* é uma sinóvia hiperplásica, parecida com um tumor, composta por células inflamatórias (Macrófagos, T, B) e sinoviócitos fibroblásticos (FLS) ativados. Essa 'sopa' de células libera citocinas (TNF, IL-1, IL-6) e enzimas (MMPs) que ativamente erodem a cartilagem e o osso (via RANKL)." },
+                    { text: "É uma proliferação neoplásica benigna de sinoviócitos, secretando colagenases em resposta a fatores de crescimento.", isCorrect: false, commentary: "Embora tenha um comportamento 'semelhante a tumor' (invasivo), é um processo inflamatório autoimune, não neoplásico." },
+                    { text: "É uma reação granulomatosa (Tipo IV) com células gigantes multinucleadas, similar à tuberculose articular, que erode o osso subcondral.", isCorrect: false, commentary: "A inflamação granulomatosa não é típica do *pannus* da AR (embora possa ocorrer nos nódulos reumatoides). A inflamação granulomatosa articular sugere outras causas (ex: TB, sarcoidose)." }
+                ]
+            },
+            {
+                section: "Seção 5: Imunologia das Doenças Reumáticas",
+                question: "Uma paciente apresenta poliartrite de mãos, punhos e joelhos. O que diferencia clinicamente a artropatia do LES (ex: Jaccoud) da Artrite Reumatoide clássica?",
+                options: [
+                    { text: "A AR é tipicamente erosiva e deformante, enquanto a artropatia do LES é não erosiva, redutível e causada por frouxidão ligamentar.", isCorrect: true, commentary: "Correto. Esta é a diferença fundamental. A AR é uma sinovite que destrói osso (erosões). O LES (e a Artropatia de Jaccoud) causa inflamação nos ligamentos e tendões (tenossinovite); as deformidades ocorrem por frouxidão ligamentar e são 'redutíveis' (podem ser corrigidas passivamente), sem erosões ósseas no raio-X." },
+                    { text: "A AR poupa as articulações interfalangianas distais (IFDs), enquanto o LES acomete preferencialmente as IFDs.", isCorrect: false, commentary: "Ambas as doenças tipicamente poupam as IFDs. O acometimento de IFDs sugere Osteoartrite ou Artrite Psoriásica." },
+                    { text: "O Fator Reumatoide é altamente específico para AR, sendo sempre negativo no LES.", isCorrect: false, commentary: "O Fator Reumatoide (FR) não é específico. Ele pode estar presente em 20-30% dos pacientes com LES, além de outras doenças autoimunes e infecções crônicas." },
+                    { text: "A rigidez matinal é prolongada (>1h) no LES e curta (<30 min) na AR.", isCorrect: false, commentary: "Ambas são doenças inflamatórias e, portanto, ambas cursam com rigidez matinal prolongada (> 30-60 minutos). Rigidez curta (< 30 min) é característica de doenças mecânicas (ex: osteoartrite)." }
+                ]
+            },
+            // Seção 6: Reações de Hipersensibilidade (Focadas em Fármacos)
+            {
+                section: "Seção 6: Reações de Hipersensibilidade (Focadas em Fármacos)",
+                question: "Um paciente recebe Amoxicilina oral e, 20 minutos depois, desenvolve prurido generalizado, urticária difusa e angioedema de lábios. Qual é o mecanismo imunológico desta reação?",
+                options: [
+                    { text: "O fármaco ativou diretamente os mastócitos (via MRGPRX2), causando degranulação não-IgE mediada.", isCorrect: false, commentary: "Este mecanismo (pseudoalergia) é comum com opioides, vancomicina e contrastes iodados, mas a reação à Amoxicilina é classicamente mediada por IgE." },
+                    { text: "O fármaco (atuando como hapteno) ligou-se a IgE específica pré-formada na superfície de mastócitos, causando sua degranulação.", isCorrect: true, commentary: "Correto. Este é o mecanismo da Hipersensibilidade Tipo I. A reação imediata (minutos) com urticária/angioedema após exposição a um antibiótico é o protótipo da reação alérgica mediada por IgE pré-formada." },
+                    { text: "O fármaco induziu a formação de imunocomplexos (IgG-fármaco) que se depositaram na pele, ativando o complemento.", isCorrect: false, commentary: "Este é o mecanismo Tipo III (ex: Doença do Soro), que é uma reação tardia (dias a semanas após o início da droga), não imediata (minutos)." },
+                    { text: "Linfócitos T de memória específicos para o fármaco foram reativados na derme, liberando citocinas e causando edema.", isCorrect: false, commentary: "Este é o mecanismo Tipo IV (ex: Exantema maculopapular), que também é uma reação tardia (dias), não imediata." }
+                ]
+            },
+            {
+                section: "Seção 6: Reações de Hipersensibilidade (Focadas em Fármacos)",
+                question: "Um paciente hospitalizado em uso de heparina há 7 dias desenvolve trombose venosa profunda em membro inferior. Paradoxalmente, seu exame laboratorial mostra uma queda de 60% nas plaquetas (Trombocitopenia). Qual mecanismo de hipersensibilidade tipo II explica a Trombocitopenia Induzida por Heparina (HIT)?",
+                options: [
+                    { text: "Anticorpos IgG se formam contra o complexo Heparina-Fator Plaquetário 4 (PF4); esses complexos imunes se ligam às plaquetas, ativando-as e causando trombose e consumo plaquetário.", isCorrect: true, commentary: "Correto. A HIT é uma Hipersensibilidade Tipo II paradoxal. O anticorpo IgG (contra o complexo Heparina-PF4) não destrói a plaqueta passivamente; ele a *ativa* maciçamente. Essa ativação leva à trombose (estado pró-trombótico) e ao consumo das plaquetas ativadas, causando a trombocitopenia." },
+                    { text: "A heparina atua como hapteno na superfície da plaqueta, e anticorpos IgM causam lise das plaquetas mediada pelo complemento.", isCorrect: false, commentary: "Embora seja Tipo II, o mecanismo não é a lise clássica mediada por complemento, mas sim a *ativação* plaquetária mediada por IgG." },
+                    { text: "A heparina induz uma reação autoimune contra o receptor de trombopoetina, diminuindo a produção medular de plaquetas.", isCorrect: false, commentary: "A plaquetopenia na HIT é por consumo periférico (ativação/trombose), não por falha na produção medular." },
+                    { text: "Linfócitos T citotóxicos reconhecem a heparina apresentada na superfície das plaquetas e as destroem diretamente.", isCorrect: false, commentary: "Este seria um mecanismo Tipo IV. A HIT é uma reação humoral (anticorpos), não celular." }
+                ]
+            },
+            {
+                section: "Seção 6: Reações de Hipersensibilidade (Focadas em Fármacos)",
+                question: "Um paciente em uso de Hidralazina há 1 ano desenvolve febre, artralgia e um FAN positivo (1:1280, padrão homogêneo). A suspensão do fármaco leva à resolução completa dos sintomas e negativação do FAN em 6 meses. Este quadro (Lúpus induzido por droga) é um exemplo clássico de Hipersensibilidade Tipo III. Qual anticorpo é mais caracteristicamente associado a esta condição?",
+                options: [
+                    { text: "Anti-dsDNA.", isCorrect: false, commentary: "O Anti-dsDNA é raro no lúpus induzido por droga. Sua presença sugere fortemente Lúpus Eritematoso Sistêmico (LES) idiopático." },
+                    { text: "Anti-Sm.", isCorrect: false, commentary: "O Anti-Sm também é raro no lúpus induzido por droga e altamente específico para o LES idiopático." },
+                    { text: "Anti-Histona.", isCorrect: true, commentary: "Correto. O Lúpus induzido por droga (Tipo III) é caracterizado pela presença de FAN positivo (geralmente alto título, homogêneo) e, em >90% dos casos, positividade para o anticorpo Anti-Histona. A ausência de Anti-dsDNA e Anti-Sm é o que o diferencia do LES clássico." },
+                    { text: "Anti-Ro (SSA).", isCorrect: false, commentary: "O Anti-Ro não é tipicamente associado ao lúpus induzido por hidralazina ou procainamida." }
+                ]
+            },
+            {
+                section: "Seção 6: Reações de Hipersensibilidade (Focadas em Fármacos)",
+                question: "Um paciente inicia uso de Alopurinol. Quatro semanas depois, desenvolve febre alta (39,5°C), exantema maculopapular confluente em 80% do corpo, edema facial, linfadenopatia, eosinofilia marcante (3.500/mm³) e hepatite aguda (TGP 5x LSN). Este quadro grave (DRESS - Drug Reaction with Eosinophilia and Systemic Symptoms) é mediado por qual mecanismo?",
+                options: [
+                    { text: "Ativação e expansão clonal de Linfócitos T específicos para o fármaco, com liberação de citocinas (IL-5, IFN-γ) e possível reativação de herpesvírus (HHV-6).", isCorrect: true, commentary: "Correto. DRESS (ou DiHS) é uma Hipersensibilidade Tipo IV tardia e grave. Ocorre uma ativação maciça de linfócitos T (daí a latência longa, 3-8 semanas). A liberação de IL-5 por esses linfócitos T explica a eosinofilia sistêmica. A reativação de HHV-6 é um cofator comum que agrava e perpetua a síndrome." },
+                    { text: "Deposição de imunocomplexos (IgG-Alopurinol) em múltiplos órgãos (pele, fígado, linfonodos).", isCorrect: false, commentary: "Este seria um mecanismo Tipo III (Doença do Soro), que geralmente ocorre mais cedo (1-3 semanas) e não cursa com eosinofilia tão marcante ou reativação viral." },
+                    { text: "Liberação maciça e sistêmica de histamina por mastócitos ativados pelo Alopurinol.", isCorrect: false, commentary: "Este é um mecanismo Tipo I (anafilaxia) ou pseudoalergia. É uma reação imediata (minutos a horas), não tardia (semanas), e cursa com urticária, não exantema maculopapular." },
+                    { text: "Produção de autoanticorpos IgE contra queratinócitos e hepatócitos.", isCorrect: false, commentary: "A DRESS é mediada por células T (Tipo IV), não por anticorpos IgE (Tipo I)." }
+                ]
+            },
+            // Seção 7: Vasculites
+            {
+                section: "Seção 7: Vasculites",
+                question: "Um paciente de 55 anos apresenta hemoptise, rinorreia serossanguínea com crostas nasais e hematúria glomerular. A TC de tórax revela nódulos pulmonares cavitados. O laboratório mostra c-ANCA positivo (Anti-PR3). Qual achado, se presente, o classificaria inequivocamente como Granulomatose com Poliangeíte (GPA) em vez de Poliangeíte Microscópica (PAM)?",
+                options: [
+                    { text: "A presença de hemorragia alveolar difusa (capilarite pulmonar).", isCorrect: false, commentary: "A hemorragia alveolar (síndrome pulmão-rim) é a marca registrada da Poliangeíte Microscópica (PAM), embora também possa ocorrer na GPA." },
+                    { text: "O resultado da biópsia renal mostrando glomerulonefrite necrosante pauci-imune.", isCorrect: false, commentary: "Este achado histológico renal é comum a *todas* as vasculites ANCA-associadas (GPA, PAM e GEPA). Não as diferencia entre si." },
+                    { text: "A positividade do c-ANCA (Anti-PR3).", isCorrect: false, commentary: "Embora o c-ANCA/Anti-PR3 seja *altamente associado* à GPA (>90%), ele não é 100% específico e não é um critério patológico. O critério inequívoco é histológico." },
+                    { text: "A presença de inflamação granulomatosa na biópsia da mucosa nasal ou do pulmão.", isCorrect: true, commentary: "Correto. Esta é a característica histopatológica que *define* a GPA (Granulomatose com Poliangeíte). A PAM é uma vasculite pura, não granulomatosa. A presença de granulomas (causando os nódulos cavitados e a destruição nasal) fecha o diagnóstico de GPA." }
+                ]
+            },
+            {
+                section: "Seção 7: Vasculites",
+                question: "Uma paciente de 48 anos, com história de asma de início recente (aos 40 anos) e polipose nasal, desenvolve \"formigamento e perda de força\" em pé esquerdo e mão direita (mononeurite múltipla). Os exames mostram eosinofilia periférica de 15% (2.200/mm³) e p-ANCA (Anti-MPO) positivo. Qual é a vasculite mais provável?",
+                options: [
+                    { text: "Granulomatose Eosinofílica com Poliangeíte (GEPA / Churg-Strauss).", isCorrect: true, commentary: "Correto. A tríade de (1) Asma/Atopia (especialmente de início adulto), (2) Eosinofilia marcante no sangue periférico, e (3) Vasculite sistêmica (aqui como mononeurite múltipla) é a definição clássica da GEPA." },
+                    { text: "Poliangeíte Microscópica (PAM).", isCorrect: false, commentary: "A PAM cursa com p-ANCA, mas não está associada à asma ou eosinofilia; sua marca é a síndrome pulmão-rim (capilarite + glomerulonefrite)." },
+                    { text: "Granulomatose com Poliangeíte (GPA).", isCorrect: false, commentary: "A GPA não cursa com asma ou eosinofilia; sua marca é a inflamação granulomatosa de vias aéreas (sinusite, nódulos pulmonares) e o c-ANCA." },
+                    { text: "Poliarterite Nodosa (PAN).", isCorrect: false, commentary: "A PAN é uma vasculite de médio calibre, ANCA-negativa, que não está associada à asma ou eosinofilia." }
+                ]
+            },
+            {
+                section: "Seção 7: Vasculites",
+                question: "Paciente de 72 anos apresenta cefaleia temporal intensa de início recente, febre baixa, VHS = 110 mm/h e claudicação de mandíbula. Paciente de 28 anos apresenta tontura, claudicação de membro superior esquerdo e diferença de PA > 10 mmHg entre os braços. Estes quadros são mais sugestivos, respectivamente, de:",
+                options: [
+                    { text: "1: Arterite de Takayasu; 2: Arterite de Células Gigantes.", isCorrect: false, commentary: "Incorreto. A epidemiologia (idade) e os sintomas estão trocados. Takayasu afeta jovens; Células Gigantes afeta idosos." },
+                    { text: "1: Arterite de Células Gigantes; 2: Arterite de Takayasu.", isCorrect: true, commentary: "Correto. O Paciente 1 (>50 anos) com cefaleia temporal, claudicação de mandíbula e VHS elevado tem o quadro clássico de Arterite de Células Gigantes (Arterite Temporal). O Paciente 2 (jovem, <40 anos) com sintomas de isquemia em membro superior (claudicação, diferença de PA) tem o quadro clássico de Arterite de Takayasu (inflamação da aorta e seus ramos)." },
+                    { text: "1: Poliarterite Nodosa (PAN); 2: Síndrome de Cogan.", isCorrect: false, commentary: "A PAN não afeta tipicamente a artéria temporal. A Síndrome de Cogan envolve sintomas vestibulares e oculares, mas não a diferença de pulsos do Takayasu." },
+                    { text: "1: Vasculite primária do SNC; 2: Doença de Behçet.", isCorrect: false, commentary: "A Vasculite do SNC não explicaria a claudicação de mandíbula. A Doença de Behçet não se apresenta classicamente com assimetria de pulsos." }
+                ]
+            },
+            {
+                section: "Seção 7: Vasculites",
+                question: "Um homem de 45 anos apresenta febre, perda de peso, mialgias, livedo reticular, dor testicular e hipertensão arterial de início recente. O ANCA é negativo. A arteriografia renal revela múltiplos microaneurismas e estenoses nas artérias renais de médio calibre. Qual é a associação infecciosa clássica desta vasculite?",
+                options: [
+                    { text: "Vírus da Hepatite C (HCV).", isCorrect: false, commentary: "A Hepatite C está classicamente associada à Vasculite Crioglobulinêmica Mista (uma vasculite de pequenos vasos, ANCA-negativa, que cursa com púrpura, artralgia e consumo de complemento)." },
+                    { text: "Vírus da Hepatite B (HBV).", isCorrect: true, commentary: "Correto. A Poliarterite Nodosa (PAN), uma vasculite necrosante de médio calibre, ANCA-negativa e formadora de aneurismas, tem uma associação clássa com a infecção crônica pelo Vírus da Hepatite B (HBV). Acredita-se que a deposição de imunocomplexos (HBsAg-Anticorpo) inicie o dano vascular." },
+                    { text: "*Streptococcus pyogenes* (Grupo A).", isCorrect: false, commentary: "Está associado à Febre Reumática (mimetismo molecular, Tipo II) e à Glomerulonefrite Pós-Estreptocócica (imunocomplexos, Tipo III)." },
+                    { text: "*Staphylococcus aureus*.", isCorrect: false, commentary: "Está associado a ser um gatilho para a GPA (Vasculite ANCA)." }
+                ]
+            },
+            {
+                section: "Seção 7: Vasculites",
+                question: "Um menino de 6 anos é levado ao PS com lesões cutâneas há 2 dias, dor abdominal em cólica e dor em joelhos. Ao exame, apresenta púrpura palpável simétrica em nádegas e membros inferiores, sem trombocitopenia. O exame de urina revela hematúria microscópica. Qual é o mecanismo fisiopatológico desta condição?",
+                options: [
+                    { text: "Ativação de linfócitos T contra melanócitos e queratinócitos.", isCorrect: false, commentary: "Este mecanismo (Tipo IV) está associado a doenças como vitiligo ou líquen plano, não a uma vasculite purpúrica." },
+                    { text: "Deficiência de C1-inibidor levando à produção de bradicinina.", isCorrect: false, commentary: "Este é o mecanismo do Angioedema Hereditário (AEH). Causa edema e dor abdominal, mas não causa púrpura palpável (vasculite)." },
+                    { text: "Deposição de imunocomplexos contendo IgA na parede de pequenos vasos (pele, rins, TGI).", isCorrect: true, commentary: "Correto. Este é o quadro clássico da Vasculite por IgA (Púrpura de Henoch-Schönlein): uma vasculite de pequenos vasos (Tipo III) com a tétrade de púrpura palpável, artralgia, dor abdominal e nefrite. A biópsia revela depósitos de imunocomplexos de IgA nos vasos." },
+                    { text: "Anticorpos ANCA (Anti-MPO) ativando neutrófilos na vênulas pós-capilares.", isCorrect: false, commentary: "Este é o mecanismo das vasculites ANCA-associadas (pauci-imunes), como a PAM. A Vasculite por IgA é uma vasculite por *deposição de imunocomplexos* (não pauci-imune)." }
+                ]
+            },
+            {
+                section: "Seção 7: Vasculites",
+                question: "Um homem de 30 anos, natural da Turquia, apresenta úlceras orais dolorosas recorrentes (mínimo 3x/ano), úlceras genitais, uveíte posterior e lesões de pele (pseudofoliculite). O teste da patergia é positivo. Esta condição é classificada como uma vasculite que afeta:",
+                options: [
+                    { text: "Apenas vasos de pequeno calibre (capilares e vênulas).", isCorrect: false, commentary: "Incorreto. Embora afete pequenos vasos (causando as lesões cutâneo-mucosas e uveíte), a Doença de Behçet também afeta vasos maiores." },
+                    { text: "Apenas vasos de grande calibre (aorta e seus ramos).", isCorrect: false, commentary: "Incorreto. A Behçet pode afetar grandes vasos (ex: aneurisma de artéria pulmonar), mas sua manifestação mais comum é em pequenos vasos e veias." },
+                    { text: "Vasos de todos os calibres (pequenos, médios e grandes) e ambos os sistemas (arterial e venoso).", isCorrect: true, commentary: "Correto. A Doença de Behçet é a 'vasculite de calibre variável'. Ela é única por poder inflamar qualquer vaso: pequenos (pele, olhos), médios (artéria pulmonar) e grandes (aorta). Além disso, afeta comumente o sistema venoso (tromboflebites, trombose venosa profunda, trombose venosa cerebral)." },
+                    { text: "Apenas o sistema venoso (tromboflebite superficial e TVP).", isCorrect: false, commentary: "O acometimento venoso é muito comum (tromboflebite), mas não é exclusivo; a doença também afeta artérias e capilares." }
+                ]
+            },
+            // Seção 8: Dermatite Atópica (DA)
+            {
+                section: "Seção 8: Dermatite Atópica (DA)",
+                question: "A mutação no gene da Filagrina (FLG) é o fator de risco genético mais forte para a Dermatite Atópica. Qual é a consequência direta da deficiência de filagrina na epiderme?",
+                options: [
+                    { text: "Aumento da produção de peptídeos antimicrobianos, tornando a pele resistente a infecções.", isCorrect: false, commentary: "Incorreto. A barreira defeituosa e a inflamação Th2 (que suprime peptídeos antimicrobianos) tornam a pele *mais suscetível* a infecções (ex: *S. aureus*, eczema herpético)." },
+                    { text: "Defeito na formação do estrato córneo e redução dos Fatores de Hidratação Natural (NMF), levando à xerose e aumento da perda de água transepidérmica.", isCorrect: true, commentary: "Correto. A Filagrina é essencial para a estrutura do estrato córneo. Sua quebra produz os Fatores de Hidratação Natural (NMF). A deficiência de Filagrina resulta em uma barreira desorganizada, seca (xerose, por falta de NMF) e permeável (aumento da perda de água)." },
+                    { text: "Hiperproliferação de queratinócitos, levando à liquenificação (espessamento da pele) mesmo sem o ato de coçar.", isCorrect: false, commentary: "A liquenificação (espessamento) é uma resposta *secundária* ao ato de coçar crônico (trauma mecânico) e à inflamação (pela IL-22), não um efeito direto da falta de filagrina." },
+                    { text: "Bloqueio da liberação de alarminas (TSLP, IL-33), diminuindo a resposta inflamatória tipo 2.", isCorrect: false, commentary: "Incorreto. A barreira *defeituosa* (por falta de filagrina) é mais suscetível a danos e estresse, levando a uma *maior* liberação de alarminas e, consequentemente, *aumento* da inflamação tipo 2." }
+                ]
+            },
+            {
+                section: "Seção 8: Dermatite Atópica (DA)",
+                question: "Além da falha de barreira, a DA é caracterizada por uma resposta imune adaptativa desregulada. Quais citocinas são consideradas os principais impulsionadores da inflamação tipo 2 na fase aguda da DA, sendo responsáveis pela supressão da filagrina e pela produção de IgE?",
+                options: [
+                    { text: "IL-17 e IL-22.", isCorrect: false, commentary: "A IL-17 (via Th17) é a citocina central da Psoríase. A IL-22 está envolvida na fase crônica da DA (liquenificação), mas as citocinas centrais da fase aguda são outras." },
+                    { text: "IFN-γ e TNF-α.", isCorrect: false, commentary: "Estas são citocinas Th1, associadas à inflamação em doenças como Artrite Reumatoide ou Psoríase. A DA aguda é classicamente uma doença Th2." },
+                    { text: "IL-4 e IL-13.", isCorrect: true, commentary: "Correto. A IL-4 e a IL-13 são as citocinas-chave da inflamação Tipo 2 (Th2). Elas induzem os linfócitos B a produzirem IgE (via troca de classe) e atuam nos queratinócitos, suprimindo ainda mais a produção de filagrina e outras proteínas de barreira, perpetuando o ciclo." },
+                    { text: "IL-10 e TGF-β.", isCorrect: false, commentary: "Estas são citocinas regulatórias/imunossupressoras. Na DA, a função das células T reguladoras (Tregs) que produzem essas citocinas está diminuída." }
+                ]
+            },
+            {
+                section: "Seção 8: Dermatite Atópica (DA)",
+                question: "A disbiose cutânea é um pilar da patogênese da DA. A hipercolonização por qual microrganismo é notória por agravar a inflamação, atuar como superantígeno (ativando linfócitos T de forma policlonal) e aumentar o prurido?",
+                options: [
+                    { text: "*Malassezia furfur*.", isCorrect: false, commentary: "A *Malassezia* é um fungo (levedura) associado à Dermatite Seborreica e à Pitiríase Versicolor, não o principal agente da disbiose na DA." },
+                    { text: "*Staphylococcus aureus*.", isCorrect: true, commentary: "Correto. Mais de 90% das lesões de DA são colonizadas por *S. aureus*. Ele agrava a doença ao liberar toxinas que atuam como superantígenos (ativando maciçamente linfócitos T) e ao danificar diretamente a barreira, perpetuando a inflamação e o prurido." },
+                    { text: "*Propionibacterium acnes*.", isCorrect: false, commentary: "Esta bactéria (atualmente *Cutibacterium acnes*) está implicada na patogênese da Acne Vulgar, não da Dermatite Atópica." },
+                    { text: "*Streptococcus pyogenes*.", isCorrect: false, commentary: "O *S. pyogenes* é uma bactéria patogênica que causa infecções agudas (ex: impetigo, erisipela, faringite), mas não é o agente colonizador crônico da disbiose na DA." }
+                ]
+            },
+            {
+                section: "Seção 8: Dermatite Atópica (DA)",
+                question: "O prurido na Dermatite Atópica é intenso e desencadeia um ciclo vicioso de \"coceira-lesão\". Diferente do prurido da urticária (mediado por histamina), o prurido da DA é largamente não-histaminérgico. Qual citocina, liberada por células Th2, atua diretamente nos neurônios sensoriais para mediar o prurido na DA?",
+                options: [
+                    { text: "IL-5.", isCorrect: false, commentary: "A IL-5 é a principal citocina responsável pelo recrutamento e ativação de eosinófilos. Não é o principal mediador direto do prurido." },
+                    { text: "IL-31.", isCorrect: true, commentary: "Correto. A IL-31 é conhecida como a 'citocina do prurido' (itch-cytokine). É produzida por células Th2 e atua diretamente em receptores (IL-31RA) nos neurônios sensoriais cutâneos, disparando o sinal de coceira ao SNC. Isso explica por que anti-histamínicos são pouco eficazes para o prurido da DA." },
+                    { text: "IL-2.", isCorrect: false, commentary: "A IL-2 é um fator de crescimento para linfócitos T, essencial para a expansão da resposta imune adaptativa, mas não é um mediador direto do prurido." },
+                    { text: "Fator Ativador de Plaquetas (PAF).", isCorrect: false, commentary: "O PAF é um mediador lipídico da anafilaxia, causando vasodilatação e broncoespasmo. Não é o principal mediador do prurido crônico na DA." }
+                ]
+            },
+            {
+                section: "Seção 8: Dermatite Atópica (DA)",
+                question: "Paciente com DA grave, refratário à terapia tópica e fototerapia. Você considera iniciar terapia sistêmica. Qual das seguintes opções é um imunossupressor clássico, de ação rápida, útil para \"resgate\" de crises graves, mas limitado pelo risco de nefrotoxicidade e hipertensão em uso prolongado?",
+                options: [
+                    { text: "Metotrexato.", isCorrect: false, commentary: "O Metotrexato é um imunossupressor clássico (DMARD) usado na DA, mas seu início de ação é lento (semanas a meses). É uma droga de manutenção, não de 'resgate' rápido." },
+                    { text: "Dupilumabe (Anti-IL4/13).", isCorrect: false, commentary: "O Dupilumabe é uma terapia-alvo (biológico) que bloqueia os receptores de IL-4 e IL-13. É muito eficaz, mas não é um 'imunossupressor clássico' e não tem os riscos de nefrotoxicidade ou hipertensão da ciclosporina." },
+                    { text: "Ciclosporina.", isCorrect: true, commentary: "Correto. A Ciclosporina é um inibidor da calcineurina. É um imunossupressor potente e de ação muito rápida (dias a semanas), sendo excelente para o 'resgate' de crises graves (flares). Seu uso, no entanto, é limitado a curtos períodos devido aos efeitos adversos, principalmente nefrotoxicidade e hipertensão arterial." },
+                    { text: "Azatioprina.", isCorrect: false, commentary: "A Azatioprina, assim como o Metotrexato, é um imunossupressor de ação lenta (meses), usado para manutenção, não para resgate rápido." }
+                ]
+            },
+            {
+                section: "Seção 8: Dermatite Atópica (DA)",
+                question: "Um lactente de 6 meses apresenta Dermatite Atópica grave (Eczema). De acordo com o conceito da \"Marcha Atópica\", qual é a progressão clássica de comorbidades atópicas que este paciente tem maior risco de desenvolver na infância e adolescência?",
+                options: [
+                    { text: "DA -> Alergia Alimentar -> Asma -> Rinite Alérgica.", isCorrect: true, commentary: "Correto. A Marcha Atópica descreve a progressão típica: (1) Inicia-se com a Dermatite Atópica (barreira cutânea falha) e (2) Alergia Alimentar nos primeiros anos de vida (sensibilização pela pele). (3) Evolui para Asma na idade pré-escolar/escolar e (4) Rinite Alérgica na idade escolar/adolescência." },
+                    { text: "DA -> Rinite Alérgica -> Asma -> Alergia Alimentar.", isCorrect: false, commentary: "A Rinite Alérgica é tipicamente a última manifestação da marcha, não a segunda." },
+                    { text: "Alergia Alimentar -> DA -> Rinite Alérgica -> Asma.", isCorrect: false, commentary: "A DA é geralmente a primeira manifestação, que *permite* a sensibilização e o desenvolvimento da alergia alimentar." },
+                    { text: "Asma -> Rinite Alérgica -> DA -> Alergia Alimentar.", isCorrect: false, commentary: "Esta ordem está invertida. Asma e Rinite são geralmente manifestações respiratórias que *seguem* as manifestações cutâneas/alimentares." }
+                ]
+            }
+        ];
+
+        // --- VARIÁVEIS DE ESTADO DO QUIZ ---
+        let currentQuestionIndex = 0;
+        let questionsAnswered = 0; // Para a barra de progresso
+
+        // --- REFERÊNCIAS AOS ELEMENTOS DO DOM ---
+        const progressText = document.getElementById('progress-text');
+        const progressBar = document.getElementById('progress-bar');
+        const questionSection = document.getElementById('question-section');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const nextButton = document.getElementById('next-button');
+        const quizEndScreen = document.getElementById('quiz-end-screen');
+        const quizContainer = document.getElementById('quiz-container');
+
+        // --- FUNÇÕES DO QUIZ ---
+
+        /**
+         * Inicializa o quiz, renderizando a primeira questão.
+         */
+        function startQuiz() {
+            questionsAnswered = 0;
+            currentQuestionIndex = 0;
+            quizContainer.classList.remove('hidden');
+            quizEndScreen.classList.add('hidden');
+            renderQuestion();
+        }
+
+        /**
+         * Renderiza a questão atual na tela.
+         */
+        function renderQuestion() {
+            // Limpa o estado anterior
+            feedbackContainer.innerHTML = '';
+            feedbackContainer.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+            nextButton.classList.add('hidden');
+
+            // Pega a questão atual
+            const question = questions[currentQuestionIndex];
+
+            // Atualiza textos e progresso
+            questionSection.textContent = question.section;
+            questionText.textContent = question.question;
+            progressText.textContent = `Questão ${currentQuestionIndex + 1} de ${questions.length}`;
+            
+            // Atualiza a barra de progresso
+            const progressPercentage = (questionsAnswered / questions.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+
+            // Renderiza as opções
+            question.options.forEach((option, index) => {
+                const optionButton = document.createElement('button');
+                optionButton.className = 'option-btn bg-slate-700 p-5 rounded-lg text-left hover:bg-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 border-transparent';
+                optionButton.innerHTML = `<span class="font-semibold text-cyan-400 mr-2">${String.fromCharCode(65 + index)}.</span> ${option.text}`;
+                optionButton.onclick = () => handleOptionClick(index);
+                optionsContainer.appendChild(optionButton);
+
+                // Cria o container de feedback para esta opção (mas o deixa oculto)
+                const feedbackDiv = document.createElement('div');
+                feedbackDiv.id = `feedback-${index}`;
+                feedbackDiv.className = 'feedback-item bg-slate-900/50 p-4 rounded-lg border-l-4 hidden';
+                feedbackContainer.appendChild(feedbackDiv);
+            });
+        }
+
+        /**
+         * Lida com o clique em uma opção.
+         * @param {number} selectedIndex - O índice da opção clicada.
+         */
+        function handleOptionClick(selectedIndex) {
+            const question = questions[currentQuestionIndex];
+            const selectedOption = question.options[selectedIndex];
+
+            // Desabilita todos os botões de opção
+            const optionButtons = optionsContainer.querySelectorAll('.option-btn');
+            optionButtons.forEach(btn => btn.disabled = true);
+
+            // Mostra o feedback para TODAS as opções
+            feedbackContainer.classList.remove('hidden');
+            
+            question.options.forEach((option, index) => {
+                const feedbackDiv = document.getElementById(`feedback-${index}`);
+                const optionButton = optionButtons[index];
+                
+                let feedbackTitle;
+                let feedbackClass;
+
+                if (option.isCorrect) {
+                    feedbackTitle = `<strong>${String.fromCharCode(65 + index)}) Correta:</strong>`;
+                    feedbackClass = 'feedback-correct';
+                    optionButton.classList.add('correct');
+                } else {
+                    feedbackTitle = `<strong>${String.fromCharCode(65 + index)}) Incorreta:</strong>`;
+                    feedbackClass = 'feedback-incorrect';
+                    // Marca a opção errada selecionada pelo usuário
+                    if (index === selectedIndex) {
+                        optionButton.classList.add('incorrect');
+                    }
+                }
+                
+                feedbackDiv.innerHTML = `${feedbackTitle} ${option.commentary}`;
+                feedbackDiv.classList.add(feedbackClass);
+                feedbackDiv.classList.remove('hidden');
+            });
+
+            // Atualiza a barra de progresso
+            questionsAnswered++;
+            const progressPercentage = (questionsAnswered / questions.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+
+            // Mostra o botão "Próxima Questão"
+            nextButton.classList.remove('hidden');
+        }
+
+        /**
+         * Lida com o clique no botão "Próxima Questão".
+         */
+        function handleNextClick() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                renderQuestion();
+            } else {
+                // Fim do quiz
+                quizContainer.classList.add('hidden');
+                quizEndScreen.classList.remove('hidden');
+            }
+        }
+
+        // --- INICIALIZAÇÃO ---
+        nextButton.addEventListener('click', handleNextClick);
+        document.addEventListener('DOMContentLoaded', startQuiz);
+
+    </script>
+</body>
+</html>
